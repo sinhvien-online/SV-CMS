@@ -1,6 +1,6 @@
-# 🎓 SV-CMS
+# 🎓 cms — Strapi CMS
 
-**SV-CMS** là hệ thống quản lý nội dung (CMS) giáo dục được xây dựng trên [Strapi](https://strapi.io/) v5 - headless CMS hàng đầu. Hệ thống cung cấp nền tảng quản lý nội dung cho các cấp học, lớp học, môn học và bài viết giáo dục.
+**cms** là hệ thống quản lý nội dung (CMS) giáo dục được xây dựng trên [Strapi](https://strapi.io/) v5 - headless CMS hàng đầu. Hệ thống cung cấp nền tảng quản lý nội dung cho các cấp học, lớp học, môn học và bài viết giáo dục.
 
 ## 📋 Yêu cầu hệ thống
 
