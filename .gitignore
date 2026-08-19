@@ -129,3 +129,25 @@ dist
 build
 .strapi-updater.json
 .strapi-cloud.json
+
+############################
+# IDE
+############################
+
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+############################
+# Environment
+############################
+
+.pnpm-store/
+
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local

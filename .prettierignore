@@ -1,0 +1,17 @@
+node_modules
+dist
+build
+.cache
+.tmp
+.strapi
+coverage
+public/uploads
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.ico
+*.lock
+*.yaml
+*.yml

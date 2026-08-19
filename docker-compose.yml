@@ -1,0 +1,80 @@
+version: "3.8"
+
+services:
+  strapi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sv-cms-strapi
+    restart: unless-stopped
+    ports:
+      - "1337:1337"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 1337
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: sv_cms
+      DATABASE_USERNAME: sv_cms
+      DATABASE_PASSWORD: sv_cms_secret
+      DATABASE_SSL: "false"
+      APP_KEYS: ${APP_KEYS}
+      API_TOKEN_SALT: ${API_TOKEN_SALT}
+      ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET}
+      TRANSFER_TOKEN_SALT: ${TRANSFER_TOKEN_SALT}
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - ./config:/app/config
+      - ./public/uploads:/app/public/uploads
+      - ./src:/app/src
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sv-cms-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: sv-cms-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: sv_cms
+      POSTGRES_USER: sv_cms
+      POSTGRES_PASSWORD: sv_cms_secret
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sv_cms -d sv_cms"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sv-cms-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: sv-cms-pgadmin
+    restart: unless-stopped
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@sv-cms.com
+      PGADMIN_DEFAULT_PASSWORD: admin_secret
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - sv-cms-network
+
+volumes:
+  postgres-data:
+  pgadmin-data:
+
+networks:
+  sv-cms-network:
+    driver: bridge
