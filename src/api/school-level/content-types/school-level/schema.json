@@ -8,7 +8,7 @@
     "description": "Cấp học (Tiểu học, THCS, THPT, Đại học)"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {

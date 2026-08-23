@@ -5,11 +5,26 @@ async function sendRevalidateWebhook(event: string, model: string, entry: any) {
   const secret = process.env.REVALIDATE_SECRET || 'sv_revalidate_secret_key_2026';
 
   const modelName = model.replace('api::', '').split('.')[0];
+  
+  // Build cache tags for targeted revalidation
+  const tags: string[] = [modelName];
+  if (entry?.slug) {
+    tags.push(`${modelName}:${entry.slug}`);
+  }
+  if (modelName === 'post') {
+    tags.push('posts', 'blog', 'feed');
+  } else if (modelName === 'document') {
+    tags.push('documents', 'downloads');
+  } else if (['school-level', 'grade', 'subject'].includes(modelName)) {
+    tags.push('categories', 'taxonomy', 'navigation');
+  }
+
   const payload = {
     event,
     model: modelName,
     slug: entry?.slug,
     id: entry?.id || entry?.documentId,
+    tags,
     timestamp: new Date().toISOString(),
   };
 
@@ -27,13 +42,12 @@ async function sendRevalidateWebhook(event: string, model: string, entry: any) {
     });
 
     if (response.ok) {
-      console.log(`[Strapi Webhook] Revalidation successful for ${modelName}:${entry?.slug || entry?.id}`);
+      console.log(`[Strapi Webhook] ✅ Revalidation successful for ${modelName}:${entry?.slug || entry?.id}`);
     } else {
-      console.warn(`[Strapi Webhook] Revalidation failed: HTTP ${response.status}`);
+      console.warn(`[Strapi Webhook] ⚠️ Revalidation returned HTTP ${response.status}`);
     }
   } catch (error) {
-    // Non-blocking error logging
-    console.warn(`[Strapi Webhook] Could not reach Next.js revalidation endpoint: ${(error as Error).message}`);
+    console.warn(`[Strapi Webhook] Could not connect to Next.js revalidation endpoint: ${(error as Error).message}`);
   }
 }
 

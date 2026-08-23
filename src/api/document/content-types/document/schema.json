@@ -31,8 +31,16 @@
       "required": false,
       "allowedTypes": ["files", "images", "videos"]
     },
+    "fileType": {
+      "type": "string",
+      "default": "PDF"
+    },
     "fileSize": {
       "type": "string"
+    },
+    "authorName": {
+      "type": "string",
+      "default": "Ban Chuyên Môn sinhvien.online"
     },
     "downloadCount": {
       "type": "integer",

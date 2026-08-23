@@ -8,7 +8,7 @@
     "description": "Môn học (Toán, Lý, Hóa, Văn, Anh...)"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {

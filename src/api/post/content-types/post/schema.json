@@ -36,16 +36,31 @@
       "required": false,
       "allowedTypes": ["images"]
     },
+    "authorName": {
+      "type": "string",
+      "default": "Ban Biên Tập sinhvien.online"
+    },
+    "readingTime": {
+      "type": "integer",
+      "default": 5
+    },
     "tags": {
       "type": "json"
     },
     "metaTitle": {
       "type": "string",
-      "maxLength": 60
+      "maxLength": 70
     },
     "metaDescription": {
       "type": "text",
       "maxLength": 160
+    },
+    "canonicalUrl": {
+      "type": "string"
+    },
+    "isIndexable": {
+      "type": "boolean",
+      "default": true
     },
     "featured": {
       "type": "boolean",

@@ -8,7 +8,7 @@
     "description": "Lớp học hoặc khối lớp (Lớp 1-12, Đại học)"
   },
   "options": {
-    "draftAndPublish": true
+    "draftAndPublish": false
   },
   "pluginOptions": {},
   "attributes": {
