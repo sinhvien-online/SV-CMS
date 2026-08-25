@@ -1,22 +1,23 @@
-# CMS Context & Architecture State
+# SV-CMS Context
 
-## Overview
-- **Framework**: Strapi 5.52.0 (Port: 1337)
-- **Database**: MariaDB 10.11 (`sv_cms` on port 3306) via `mysql2`
-- **Role**: Content Source of Truth for sinhvien.online
+## 1. Overview & Tech Stack
+- **Service**: Strapi Headless CMS v5.52.0 (Port 1337)
+- **Database**: MariaDB 10.11 (`sv_cms` via 127.0.0.1:3306)
+- **Branch**: `dev` (deployed on server `beta-nnc: 36.50.55.218:2503`)
+- **Domain**: https://cms.sinhvien.online
 
-## Content-Types (`src/api/`)
-1. `school-level`: Cấp học (`name`, `slug`, `order`, `isActive` -> `grades`, `posts`, `documents`) — *draftAndPublish: false (Taxonomy)*
-2. `grade`: Khối lớp (`name`, `slug`, `order`, `isActive` -> `schoolLevel`, `subjects`, `posts`, `documents`) — *draftAndPublish: false (Taxonomy)*
-3. `subject`: Môn học (`name`, `slug`, `icon`, `color`, `order`, `isActive` -> `grades`, `posts`, `documents`) — *draftAndPublish: false (Taxonomy)*
-4. `post`: Bài viết (`title`, `slug`, `content`, `excerpt`, `cover`, `authorName`, `readingTime`, `tags`, `metaTitle`, `metaDescription`, `canonicalUrl`, `isIndexable`, `featured`, `viewCount` -> `schoolLevel`, `grade`, `subject`) — *draftAndPublish: true*
-5. `document`: Tài liệu (`title`, `slug`, `description`, `file`, `fileType`, `fileSize`, `authorName`, `downloadCount`, `isFeatured` -> `schoolLevel`, `grade`, `subject`) — *draftAndPublish: true*
+## 2. Content-Types & Taxonomy
+- `school-level`: `draftAndPublish: false`, fields: `name`, `slug (uid)`, `description`, `order`, `isActive`, relations: `grades`, `posts`, `documents`.
+- `grade`: `draftAndPublish: false`, fields: `name`, `slug (uid)`, `order`, `isActive`, relations: `schoolLevel`, `subjects`, `posts`, `documents`.
+- `subject`: `draftAndPublish: false`, fields: `name`, `slug (uid)`, `icon`, `order`, `isActive`, relations: `grades`, `posts`, `documents`.
+- `post`: `draftAndPublish: true`, fields: `title`, `slug (uid)`, `content`, `excerpt`, `readingTime`, `authorName`, `canonicalUrl`, `isIndexable`, `tags`, `metaTitle`, `metaDescription`, relations: `cover`, `schoolLevel`, `grade`, `subject`.
+- `document`: `draftAndPublish: true`, fields: `title`, `slug (uid)`, `description`, `fileType`, `authorName`, `downloadCount`, `isFeatured`, relations: `file`, `schoolLevel`, `grade`, `subject`.
 
-## Cache Invalidation Webhook (`src/index.ts`)
-- Database lifecycle subscriber on `afterCreate`, `afterUpdate`, `afterDelete` for all educational models.
-- Sends `POST ${REVALIDATE_URL}/api/revalidate` with `{ event, model, slug, id, tags, timestamp }` and header `x-revalidate-secret: ${REVALIDATE_SECRET}`.
-- Cache tags: `posts`, `documents`, `categories`, `taxonomy`, `blog`, `feed`.
+## 3. Automation, Bootstrap & Permissions
+- **Public API Read**: Auto-granted in `src/index.ts` bootstrap for `school-level`, `grade`, `subject`, `post`, `document`.
+- **Auto-seed**: Seeds educational levels (`Tiểu học`, `Trung học cơ sở`, `Trung học phổ thông`, `Đại học & Luyện thi`) on initial empty boot.
+- **Cache Invalidation**: Lifecycle subscribers on all 5 collections trigger `POST ${REVALIDATE_URL}/api/revalidate` with Cache Tags (`posts`, `documents`, `categories`, `taxonomy`, `blog`) and header `x-revalidate-secret`.
 
-## Database & Env
-- Connection: `DATABASE_CLIENT=mysql`, `DATABASE_NAME=sv_cms`, `DATABASE_USERNAME=sv_cms`, `DATABASE_PASSWORD=sv_cms_secret`
-- Seed Script: `pnpm db:seed` (`scripts/seed.ts`) populates school levels, grades, subjects, posts, and documents.
+## 4. Tests & CI/CD
+- **Test Runner**: Vitest (`pnpm test` -> `tests/schema.test.ts`). 5/5 tests passing.
+- **CI Workflow**: `.github/workflows/ci.yml` (Lint, Typecheck, Unit Tests on push/PR).
