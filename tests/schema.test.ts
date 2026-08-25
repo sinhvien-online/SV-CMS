@@ -16,7 +16,7 @@ describe('Strapi 5 Educational Content-Type Schemas', () => {
       expect(schema.attributes.name).toBeDefined();
       expect(schema.attributes.name.required).toBe(true);
       expect(schema.attributes.slug).toBeDefined();
-      expect(schema.attributes.slug.unique).toBe(true);
+      expect(schema.attributes.slug.type).toBe('uid');
       expect(schema.attributes.grades).toBeDefined();
       expect(schema.attributes.grades.type).toBe('relation');
     });
@@ -25,7 +25,7 @@ describe('Strapi 5 Educational Content-Type Schemas', () => {
       const schema = getApiSchema('grade');
       expect(schema.options.draftAndPublish).toBe(false);
       expect(schema.attributes.name).toBeDefined();
-      expect(schema.attributes.slug.unique).toBe(true);
+      expect(schema.attributes.slug.type).toBe('uid');
       expect(schema.attributes.schoolLevel).toBeDefined();
       expect(schema.attributes.schoolLevel.target).toBe('api::school-level.school-level');
       expect(schema.attributes.subjects).toBeDefined();
@@ -36,7 +36,7 @@ describe('Strapi 5 Educational Content-Type Schemas', () => {
       const schema = getApiSchema('subject');
       expect(schema.options.draftAndPublish).toBe(false);
       expect(schema.attributes.name).toBeDefined();
-      expect(schema.attributes.slug.unique).toBe(true);
+      expect(schema.attributes.slug.type).toBe('uid');
       expect(schema.attributes.grades).toBeDefined();
       expect(schema.attributes.grades.target).toBe('api::grade.grade');
     });
@@ -48,7 +48,7 @@ describe('Strapi 5 Educational Content-Type Schemas', () => {
       expect(schema.options.draftAndPublish).toBe(true);
       expect(schema.attributes.title).toBeDefined();
       expect(schema.attributes.title.required).toBe(true);
-      expect(schema.attributes.slug.unique).toBe(true);
+      expect(schema.attributes.slug.type).toBe('uid');
       expect(schema.attributes.content).toBeDefined();
       expect(schema.attributes.readingTime).toBeDefined();
       expect(schema.attributes.metaTitle).toBeDefined();
