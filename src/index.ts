@@ -82,6 +82,68 @@ export default {
       },
     });
 
+    // Grant public read permissions for educational endpoints
+    (async () => {
+      try {
+        const publicRole = await strapi.db.query('plugin::users-permissions.role').findOne({
+          where: { type: 'public' },
+        });
+
+        if (publicRole) {
+          const publicActions = [
+            'api::school-level.school-level.find',
+            'api::school-level.school-level.findOne',
+            'api::grade.grade.find',
+            'api::grade.grade.findOne',
+            'api::subject.subject.find',
+            'api::subject.subject.findOne',
+            'api::post.post.find',
+            'api::post.post.findOne',
+            'api::document.document.find',
+            'api::document.document.findOne',
+          ];
+
+          for (const action of publicActions) {
+            const existingPerm = await strapi.db.query('plugin::users-permissions.permission').findOne({
+              where: {
+                role: publicRole.id,
+                action,
+              },
+            });
+
+            if (!existingPerm) {
+              await strapi.db.query('plugin::users-permissions.permission').create({
+                data: {
+                  action,
+                  role: publicRole.id,
+                  enabled: true,
+                },
+              });
+            }
+          }
+          console.log('✅ [SV-CMS] Public API Read Permissions ensured');
+        }
+
+        // Auto-seed default school levels if empty
+        const countLevels = await strapi.db.query('api::school-level.school-level').count();
+        if (countLevels === 0) {
+          console.log('🌱 [SV-CMS] Seeding initial educational taxonomy...');
+          const levels = [
+            { name: 'Tiểu học', slug: 'tieu-hoc', description: 'Cấp tiểu học (Lớp 1-5)', order: 1, isActive: true },
+            { name: 'Trung học cơ sở', slug: 'thcs', description: 'Cấp trung học cơ sở (Lớp 6-9)', order: 2, isActive: true },
+            { name: 'Trung học phổ thông', slug: 'thpt', description: 'Cấp trung học phổ thông (Lớp 10-12)', order: 3, isActive: true },
+            { name: 'Đại học & Luyện thi', slug: 'dai-hoc', description: 'Đại học & Luyện thi', order: 4, isActive: true },
+          ];
+          for (const lvl of levels) {
+            await strapi.db.query('api::school-level.school-level').create({ data: lvl });
+          }
+          console.log('✅ [SV-CMS] Educational taxonomy auto-seeded');
+        }
+      } catch (err) {
+        console.warn('⚠️ [SV-CMS] Error setting public permissions:', err);
+      }
+    })();
+
     console.log('🚀 [SV-CMS] Cache Revalidation Lifecycle Subscribers initialized');
   },
 };
