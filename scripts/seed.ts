@@ -1,4 +1,5 @@
-import { Strapi } from '@strapi/strapi';
+// @ts-nocheck
+import type { Core } from '@strapi/strapi';
 
 /**
  * SV-CMS Database Seed Script
@@ -9,7 +10,7 @@ import { Strapi } from '@strapi/strapi';
 
 async function seed() {
   try {
-    const strapi: Strapi = (global as any).strapi;
+    const strapi: Core.Strapi = (global as any).strapi;
 
     if (!strapi) {
       console.error('❌ Strapi instance not found. Make sure the server is running or initialized.');

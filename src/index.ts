@@ -52,7 +52,7 @@ async function sendRevalidateWebhook(event: string, model: string, entry: any) {
 }
 
 export default {
-  register({ strapi }: { strapi: Core.Strapi }) {},
+  register() {},
 
   bootstrap({ strapi }: { strapi: Core.Strapi }) {
     const trackedModels = [
